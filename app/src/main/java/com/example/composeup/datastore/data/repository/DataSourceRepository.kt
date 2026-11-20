@@ -14,7 +14,7 @@ import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.flow.Flow
 
-class ProtoRepository(private val context: Context) {
+class DataSourceRepository(private val context: Context) {
 
     // 1. Kotlinx Serialization (Current)
     private val kotlinxDataStore: DataStore<UserProfile> = DataStoreFactory.create(
@@ -37,7 +37,7 @@ class ProtoRepository(private val context: Context) {
     )
 
     // 4. True Protobuf Implementation
-    private val trueProtoDataStore: DataStore<UserSettingsProto> = DataStoreFactory.create(
+    private val protoDataStore: DataStore<UserSettingsProto> = DataStoreFactory.create(
         serializer = ProtoSettingsSerializer,
         produceFile = { context.filesDir.resolve("user_settings.pb") }
     )
@@ -46,7 +46,7 @@ class ProtoRepository(private val context: Context) {
     val kotlinxProfileFlow: Flow<UserProfile> = kotlinxDataStore.data
     val gsonProfileFlow: Flow<UserProfile> = gsonDataStore.data
     val moshiProfileFlow: Flow<UserProfile> = moshiDataStore.data
-    val trueProtoFlow: Flow<UserSettingsProto> = trueProtoDataStore.data
+    val trueProtoFlow: Flow<UserSettingsProto> = protoDataStore.data
 
     // Update Methods for Kotlinx
     suspend fun updateKotlinxLevel(newLevel: String) {
@@ -65,7 +65,7 @@ class ProtoRepository(private val context: Context) {
 
     // Update Methods for True Proto
     suspend fun updateProtoUsername(name: String) {
-        trueProtoDataStore.updateData { current ->
+        protoDataStore.updateData { current ->
             current.toBuilder().setUsername(name).build()
         }
     }

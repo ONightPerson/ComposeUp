@@ -4,13 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.composeup.datastore.data.model.UserProfile
 import com.example.composeup.datastore.data.model.UserSettingsProto
-import com.example.composeup.datastore.data.repository.ProtoRepository
+import com.example.composeup.datastore.data.repository.DataSourceRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class ProtoViewModel(private val repository: ProtoRepository) : ViewModel() {
+class ProtoViewModel(private val repository: DataSourceRepository) : ViewModel() {
 
     // 1. Kotlinx Serialization State
     val kotlinxState: StateFlow<UserProfile> = repository.kotlinxProfileFlow

@@ -19,7 +19,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.composeup.datastore.data.repository.ProtoRepository
+import com.example.composeup.datastore.data.repository.DataSourceRepository
 import com.example.composeup.datastore.ui.viewmodel.ProtoViewModel
 
 private enum class SerializerType {
@@ -38,7 +38,7 @@ fun ProtoDemo(modifier: Modifier = Modifier) {
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return ProtoViewModel(ProtoRepository(context)) as T
+                    return ProtoViewModel(DataSourceRepository(context)) as T
                 }
             }
         }
