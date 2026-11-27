@@ -34,9 +34,14 @@ fun main() {
     processor.timeoutMillis = 5000
     processor.process()
 
-    println("\n========== 5. by map 解析动态数据 ==========")
+    println("\n========== 5. by map / by mutableMap 解析动态数据 ==========")
     val person = Person(mapOf<String, Any?>("name" to "李四", "age" to 28, "email" to null))
     println("  name=${person.name}, age=${person.age}, email=${person.email}")
+    val draft = DraftForm.fromJson()
+    draft.title = "Compose 委托笔记"
+    draft.views = 128
+    draft.published = true
+    println("  改完属性后底层 Map = ${draft.toMap()}   <- 属性与 Map 同步")
 
     println("\n========== 6. 自定义委托 ==========")
     val settings = UserSettings(PrefStore())

@@ -14,6 +14,10 @@ import kotlin.properties.Delegates
  *   3. vetoable       —— 校验并否决非法赋值
  *   4. notNull        —— 非空的「两阶段初始化」
  *   5. by map         —— 用 Map 存储属性值（解析动态数据）
+ *   6. by mutableMap  —— 属性是 MutableMap 的一层「可写视图」
+ *
+ * 这 6 种全部来自 kotlin.properties.Delegates 与 Map 的扩展，属于「标准库内置委托」；
+ * 当内置委托表达不了你的读写逻辑时，再走向 CustomPropertyDelegate.kt 的自定义委托。
  */
 
 // ---------------------------------------------------------------------------
@@ -143,4 +147,39 @@ class Person(map: Map<String, Any?>) {
     val name: String by map
     val age: Int by map
     val email: String? by map
+}
+
+// ---------------------------------------------------------------------------
+// 6. by MutableMap —— 可写的 Map 委托
+// ---------------------------------------------------------------------------
+
+/**
+ * 场景：动态表单 / 配置草稿。
+ *
+ * `val by map` 只读取 Map；`var by mutableMap` 把赋值也写回同一个 Map：
+ *   读属性 → map[属性名]，写属性 → map[属性名] = 新值。
+ *
+ * 适合「属性只是 Map 的一层视图」的场合：改属性就等于改 Map，
+ * 最终保存 / 上传时直接拿走这个 Map 即可，不需要再逐个字段组装。
+ * 注意：读取不存在的 key 会抛 NoSuchElementException，构造时要保证 Map 里已有初值。
+ */
+class DraftForm(private val data: MutableMap<String, Any?>) {
+
+    var title: String by data
+    var views: Int by data
+    var published: Boolean by data
+
+    /** 导出时直接拿走底层 Map，属性与 Map 天然同步 */
+    fun toMap(): Map<String, Any?> = data.toMap()
+
+    companion object {
+        /** 典型入口：从 JSON 解析出来的 MutableMap 直接包成强类型对象 */
+        fun fromJson(): DraftForm = DraftForm(
+            mutableMapOf<String, Any?>(
+                "title" to "未命名草稿",
+                "views" to 0,
+                "published" to false,
+            )
+        )
+    }
 }
